@@ -130,9 +130,9 @@ def main():
     parser.add_argument("--test-only", action="store_true", help="Just run simulator test")
     args = parser.parse_args()
 
-    if not os.environ.get("ANTHROPIC_API_KEY"):
+    if not os.environ.get("GROQ_API_KEY"):
         print("⚠️  ANTHROPIC_API_KEY not set. Copy .env.example to .env and fill it in.")
-        print("   export ANTHROPIC_API_KEY=sk-ant-...")
+        print("   export GROQ_API_KEY=your-groq-key")
         return
 
     if args.test_only:

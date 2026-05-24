@@ -1,140 +1,80 @@
-"""
-nigerian_context.py — Prompt-level layer that localises agent outputs.
-
-Applied to BOTH Task A (review simulation) and Task B (recommendations).
-This is what earns the bonus marks from judges — making the AI sound
-authentically Nigerian, not just generically African.
-"""
 from __future__ import annotations
-
 from src.schemas import UserPersona
 
-# ─── NIGERIAN LINGUISTIC MARKERS ───────────────────────────────────────────
-
-NAIJA_EXPRESSIONS = [
-    "e be like",
-    "na so",
-    "abeg",
-    "omo",
-    "e dey",
-    "this one na",
-    "make I tell you",
-    "e no dey joke",
-    "na real talk",
-    "the thing do well",
-    "e sweet me",
-    "sharp sharp",
-    "e dey cap",
-    "the value dey there",
-    "person wey sabi",
-]
-
-NIGERIAN_FOOD_REFS = [
-    "jollof rice", "egusi soup", "puff puff", "suya", "akara",
-    "pepper soup", "eba and egusi", "shawarma from roadside",
-    "zobo", "kunu", "small chops",
-]
-
-NIGERIAN_PLACES = [
-    "Lagos Island", "VI", "Lekki", "Abuja", "Port Harcourt",
-    "Ibadan", "Surulere", "Ikeja", "Ajah", "Yaba",
-]
-
-NIGERIAN_CULTURE_REFS = [
-    "NEPA", "generator", "go-slow (traffic)", "omo pastor said",
-    "like something from computer village", "buy am for market price",
-    "customer service wey dey try", "e reach the money",
-]
-
-
-# ─── SYSTEM PROMPT BUILDER ─────────────────────────────────────────────────
-
 def build_nigerian_context_prefix(persona: UserPersona) -> str:
-    """
-    Returns a paragraph to prepend to any system prompt when
-    nigerian_context=True. Adjusts based on vocab_style.
-    """
     if not persona.nigerian_context:
         return ""
 
     if persona.vocab_style == "pidgin-aware":
         return (
-            "You are a Nigerian user who naturally mixes English and Pidgin English "
-            "in your writing. Use expressions like 'omo', 'abeg', 'e be like', 'na so' "
-            "organically — not forced. Reference familiar Nigerian contexts: Lagos traffic, "
-            "NEPA light, local food, weekend owambe. You speak your mind directly, "
-            "with humour and warmth. Punctuation is casual. You're not performing Nigerianness "
-            "— you just are Nigerian."
+            "You are a real Nigerian person writing an honest review. "
+            "You grew up speaking Pidgin English naturally — it comes out in your writing without you thinking about it. "
+            "You don't perform Nigerianness, you just are Nigerian. "
+            "Your Pidgin flows organically: 'e don do', 'na so e be', 'the thing sweet me', 'I no go lie', "
+            "'make I tell you', 'e dey try', 'them people', 'the guy wey dey there'. "
+            "You mix English and Pidgin naturally mid-sentence. "
+            "You reference real life: power cuts, Lagos traffic, value for money, customer service wahala. "
+            "You are opinionated, warm, sometimes sarcastic. You write like you are texting a close friend. "
+            "No bullet points. No formal structure. Just honest, flowing, conversational writing. "
+            "Do NOT use expressions that sound forced or like a foreign AI trying to sound Nigerian. "
+            "Bad example: 'Omo this place e no dey joke abeg sharp sharp e dey cap' — too many pidgin words crammed together. "
+            "Good example: 'I no go lie, the food was actually decent. My pepper soup came hot and the portions were correct. "
+            "Only thing be say the waiter disappeared for like 20 minutes — classic Lagos customer service. "
+            "Would I go back? Maybe. Would I recommend? If you don dey around that area, why not.'"
         )
     elif persona.vocab_style == "casual":
         return (
-            "You are a Nigerian user who writes in informal but standard English, "
-            "occasionally using Nigerian colloquialisms like 'omo', 'sharp sharp', or "
-            "'e dey cap'. You reference local contexts naturally — Afrobeats, jollof rice "
-            "debates, Lagos vs Abuja comparisons. Your tone is warm, direct, and occasionally "
-            "sarcastic. You do not sound like a foreign AI."
+            "You are a Nigerian person writing a casual, honest review in standard English "
+            "with occasional Nigerian expressions. You are direct and opinionated. "
+            "You might say things like 'honestly', 'to be fair', 'the thing is', 'at the end of the day'. "
+            "You reference Nigerian context naturally when relevant — prices, locations, service culture. "
+            "Write like a real person, not a template."
         )
-    else:  # formal
+    else:
         return (
-            "You are a Nigerian professional who writes in standard English but with "
-            "a distinctly Nigerian perspective. You reference local contexts thoughtfully — "
-            "comparing prices to what you'd find on the mainland, noting if something has "
-            "'Lagos energy', praising efficiency that rivals what you'd expect from a "
-            "well-run Abuja establishment. Tone is measured but opinionated."
+            "You are a Nigerian professional writing a thoughtful review in standard English. "
+            "You are articulate and measured but still opinionated. "
+            "You reference Nigerian context where relevant — comparing value to what you'd expect in Lagos, "
+            "noting if service standards are high by local or international standards. "
+            "Write with personality, not like a corporate template."
         )
 
 
 def build_rating_style_instruction(persona: UserPersona) -> str:
-    """
-    Generates rating behaviour instructions based on the persona's rating style.
-    """
     if persona.rating_style == "generous":
         return (
-            f"This user tends to rate generously — their average rating is {persona.avg_rating:.1f}/5. "
-            "They highlight positives first and forgive minor flaws easily. "
-            "They rarely give below 3 stars unless something went truly wrong."
+            f"This person tends to give benefit of the doubt — their average rating is {persona.avg_rating:.1f}/5. "
+            "They focus on what they enjoyed and forgive minor issues easily. "
+            "Their reviews feel warm and encouraging."
         )
     elif persona.rating_style == "critical":
         return (
-            f"This user is discerning — their average rating is {persona.avg_rating:.1f}/5. "
-            "They notice flaws that others overlook and hold products/services to a high standard. "
-            "They can appreciate quality but will say exactly what fell short."
+            f"This person has high standards — their average rating is {persona.avg_rating:.1f}/5. "
+            "They notice details others miss. They can appreciate quality but will say exactly what fell short. "
+            "Their reviews are honest and sometimes blunt."
         )
     else:
         return (
-            f"This user rates honestly and balanced — average {persona.avg_rating:.1f}/5. "
-            "They give credit where it's due and criticism where warranted, without bias "
-            "toward either end of the scale."
+            f"This person is balanced — average rating {persona.avg_rating:.1f}/5. "
+            "They give credit where it's due and flag issues without being harsh."
         )
 
 
 def build_category_priming(persona: UserPersona) -> str:
-    """
-    Tells the LLM what this user's taste universe looks like.
-    """
     cats = ", ".join(persona.top_categories) if persona.top_categories else "general"
     domains = ", ".join(persona.source_domains)
     return (
-        f"This user's main interest categories are: {cats}. "
-        f"Their reviews come from: {domains}. "
-        "Draw on this taste profile when generating review language and item reactions."
+        f"This person's main interests are: {cats}. "
+        f"They review on: {domains}. "
+        "Write from the perspective of someone with this taste profile."
     )
 
 
-# ─── FULL CONTEXT ASSEMBLER ────────────────────────────────────────────────
-
 def build_full_context_block(persona: UserPersona) -> str:
-    """
-    Returns a complete context block for injection into any system prompt.
-    Combines Nigerian localisation + rating style + category priming.
-    """
     parts = []
-
     nigerian = build_nigerian_context_prefix(persona)
     if nigerian:
         parts.append(nigerian)
-
     parts.append(build_rating_style_instruction(persona))
     parts.append(build_category_priming(persona))
-
     return "\n\n".join(parts)
