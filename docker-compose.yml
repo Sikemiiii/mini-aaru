@@ -1,0 +1,19 @@
+version: "3.9"
+
+services:
+  mini-aaru:
+    build: .
+    container_name: mini-aaru-api
+    ports:
+      - "8000:8000"
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+    volumes:
+      # Mount data directory so processed files persist and datasets can be loaded
+      - ./data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
